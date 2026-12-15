@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
 private val DarkBg = Color(0xFF0B0F1A)
 private val Accent = Color(0xFF3B82F6)
 
-// ---- локализация (RU/EN) ----
+// ---- localization (RU/EN) ----
 val LangState = mutableStateOf("ru")
 
 fun t(ru: String, en: String): String =
@@ -51,7 +51,7 @@ private fun AppRoot() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    // ---- состояние ----
+    // ---- state ----
     var screen by remember { mutableStateOf("scan") } // scan | control
     var status by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -70,7 +70,7 @@ private fun AppRoot() {
         error = msg
     }
 
-    // ---- подключение ----
+    // ---- connection ----
     fun connectTo(device: BluetoothDevice, ble: Boolean) {
         error = null
         connecting = true
@@ -88,9 +88,9 @@ private fun AppRoot() {
                 }
                 transport = t
                 scope.launch {
-                    t.send(Protocol.hello()) // просим плату прислать интерфейс
+                    t.send(Protocol.hello()) // ask the board to send its UI
                 }
-                // приём строк от платы
+                // receive lines from the board
                 connectJob = launch {
                     t.lines.collect { line ->
                         when {
@@ -129,12 +129,12 @@ private fun AppRoot() {
             } catch (e: Exception) {
                 connecting = false
                 status = ""
-                error = e.message ?: "Ошибка подключения"
+                error = e.message ?: "Connection error"
             }
         }
     }
 
-    // ---- экраны ----
+    // ---- screens ----
     val currentUi = ui
     val tr = transport
     run {
@@ -158,7 +158,7 @@ private fun AppRoot() {
 }
 
 // ============================================================
-//  Экран сканирования / списка устройств
+//  Scan / device list screen
 // ============================================================
 
 @Composable
@@ -173,7 +173,7 @@ private fun ScanScreen(
     val scope = rememberCoroutineScope()
     var tab by remember { mutableStateOf(0) } // 0 = BLE, 1 = SPP
 
-    // --- разрешения ---
+    // --- permissions ---
     val permissions = if (Build.VERSION.SDK_INT >= 31)
         arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
     else
@@ -185,7 +185,7 @@ private fun ScanScreen(
     }
     LaunchedEffect(Unit) { permLauncher.launch(permissions) }
 
-    // --- BLE-скан ---
+    // --- BLE scan ---
     var bleResults by remember { mutableStateOf<Map<String, BluetoothDevice>>(emptyMap()) }
     var scanning by remember { mutableStateOf(false) }
     var scanJob by remember { mutableStateOf<Job?>(null) }
@@ -205,24 +205,24 @@ private fun ScanScreen(
                         bleResults = bleResults + (r.device.address to r.device)
                     }
                 }
-            } catch (e: Exception) { /* скан прерван */ }
+            } catch (e: Exception) { /* scan interrupted */ }
             scanning = false
         }
     }
     DisposableEffect(Unit) { onDispose { stopScan() } }
 
-    // --- сопряжённые SPP ---
+    // --- paired SPP devices ---
     var bonded by remember { mutableStateOf<List<BluetoothDevice>>(emptyList()) }
     fun refreshBonded() {
         if (granted || Build.VERSION.SDK_INT < 31) bonded = ClassicClient.bondedDevices(ctx)
     }
     LaunchedEffect(granted, tab) { if (tab == 1) refreshBonded() }
 
-    // --- Bluetooth включён? ---
+    // --- is Bluetooth on? ---
     val manager = ctx.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
     val btOn by manager.adapter.let { adapter ->
         produceState(initialValue = adapter?.isEnabled == true) {
-            // периодическая проверка (простой вариант)
+            // periodic check (simple approach)
             while (true) {
                 value = adapter?.isEnabled == true
                 kotlinx.coroutines.delay(1000)

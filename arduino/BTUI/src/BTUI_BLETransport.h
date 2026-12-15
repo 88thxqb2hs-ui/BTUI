@@ -1,12 +1,12 @@
 /*
-  BTUI_BLETransport — BLE-транспорт библиотеки BTUI для ESP32.
-  Использует Nordic UART Service (NUS) — тот же, что в Android-приложении.
+  BTUI_BLETransport — BLE transport for the BTUI library on ESP32.
+  Uses Nordic UART Service (NUS) — the same one the Android app uses.
 
-  Подключение: #include <BTUI.h> затем #include <BTUI_BLETransport.h>
-  (включайте ПОСЛЕ BTUI.h; работает только на ESP32, BLE-библиотека
-  уже встроена в ядро ESP32 для Arduino).
+  Include order: #include <BTUI.h> first, then #include <BTUI_BLETransport.h>
+  (include it AFTER BTUI.h; it works on ESP32 only, the BLE library
+  already ships with the ESP32 core for Arduino).
 
-  Использование:
+  Usage:
     BTUI_BLETransport ble;
     BTUI ui;
     void setup(){ ble.begin("MyRobot"); ui.begin(ble); ... }
@@ -27,11 +27,11 @@
 #endif
 
 #define BTUI_BLE_SVC  "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
-#define BTUI_BLE_RX   "6e400002-b5a3-f393-e0a9-e50e24dcca9e" // приложение пишет сюда
-#define BTUI_BLE_TX   "6e400003-b5a3-f393-e0a9-e50e24dcca9e" // сюда ESP32 нотифицирует
+#define BTUI_BLE_RX   "6e400002-b5a3-f393-e0a9-e50e24dcca9e" // the app writes here
+#define BTUI_BLE_TX   "6e400003-b5a3-f393-e0a9-e50e24dcca9e" // ESP32 notifies here
 
 #ifndef BTUI_BLE_CHUNK
-#define BTUI_BLE_CHUNK 20   // безопасно при любом MTU
+#define BTUI_BLE_CHUNK 20   // safe with any MTU
 #endif
 
 class BTUI_BLETransport : public Stream,
@@ -113,7 +113,7 @@ private:
   void onDisconnect(BLEServer*) override {
     _connected = false;
     _tlen = 0;
-    BLEDevice::startAdvertising(); // снова доступен для подключения
+    BLEDevice::startAdvertising(); // advertising again so the app can reconnect
   }
 
   BLEServer*         _server = nullptr;

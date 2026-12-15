@@ -13,7 +13,7 @@ void BTUI::printJsonString(const char* s) {
   for (const char* p = s; *p; p++) {
     char c = *p;
     if (c == '"' || c == '\\') { _s->print('\\'); _s->print(c); }
-    else if ((uint8_t)c < 0x20) { _s->print(' '); } // непечатаемые — пробел
+    else if ((uint8_t)c < 0x20) { _s->print(' '); } // non-printable bytes become a space
     else _s->print(c);
   }
   _s->print('"');
@@ -90,7 +90,7 @@ BTUIWidget& BTUI::addSwitch(uint8_t id, const char* label, uint8_t on, int8_t ro
   return w;
 }
 
-// --- изменение виджета по id ---
+// --- change a widget by id ---
 void BTUI::setPos(uint8_t id, int8_t row, int8_t col) {
   int i = findWidget(id);
   if (i >= 0) { _w[i].row = row; _w[i].col = col; }
@@ -133,7 +133,7 @@ BTUIWidget& BTUI::addTerminal(uint8_t id, const char* label, int8_t row, int8_t 
 void BTUI::sendUI() {
   if (!_s) return;
   _s->print(F("{\"t\":\"ui\",\"title\":\""));
-  // title без экранирования спецсимволов (упрощённо)
+  // the title is not escaped (simplified)
   _s->print(_title);
   _s->print(F("\",\"dark\":"));
   _s->print(_dark);
@@ -231,9 +231,9 @@ bool BTUI::connected() {
   return _s != nullptr;
 }
 
-// ---------------- приём событий ----------------
+// ---------------- receiving events ----------------
 
-// поиск значения ключа: jsonGet(line, "id", buf, size) -> true если найдено
+// look up a key value: jsonGet(line, "id", buf, size) -> true if found
 static bool jsonGet(const char* s, const char* key, char* out, size_t maxLen) {
   char pat[16];
   snprintf(pat, sizeof(pat), "\"%s\"", key);
@@ -318,12 +318,12 @@ void BTUI::loop() {
       _len = 0;
     } else if (c != '\r') {
       if (_len < BTUI_LINE_BUF - 1) _line[_len++] = c;
-      else _len = 0; // переполнение — сбрасываем строку
+      else _len = 0; // overflow — drop the line
     }
   }
 }
 
-// ---------------- опрос ----------------
+// ---------------- polling ----------------
 
 bool BTUI::buttonDown(uint8_t id) {
   return (_downMask >> (id & 31)) & 1UL;

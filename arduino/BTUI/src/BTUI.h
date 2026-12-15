@@ -1,11 +1,11 @@
 /*
-  BTUI — библиотека Bluetooth-интерфейсов для Arduino / ESP32.
-  Вы описываете интерфейс (кнопки, слайдеры, джойстик, подписи, переключатели)
-  прямо в коде, а Android-приложение BTUI Remote по Bluetooth строит его
-  и отправляет нажатия обратно на плату.
+  BTUI — Bluetooth UI library for Arduino / ESP32.
+  You describe the interface (buttons, sliders, joystick, labels, switches)
+  right in code, and the BTUI Remote Android app builds it over Bluetooth
+  and sends touches back to the board.
 
-  Транспорт: любой Stream (HardwareSerial / SoftwareSerial для HC-05/HC-06)
-  или BTUI_BLETransport (ESP32 BLE) — см. примеры.
+  Transport: any Stream (HardwareSerial / SoftwareSerial for HC-05/HC-06)
+  or BTUI_BLETransport (ESP32 BLE) — see the examples.
 */
 #ifndef BTUI_H
 #define BTUI_H
@@ -20,7 +20,7 @@
 #define BTUI_LINE_BUF 96
 #endif
 
-// ---------- Цвета (0xRRGGBB) ----------
+// ---------- Colors (0xRRGGBB) ----------
 typedef uint32_t btui_color_t;
 
 #define BTUI_RED     0xEF4444UL
@@ -35,15 +35,15 @@ typedef uint32_t btui_color_t;
 #define BTUI_ORANGE  0xF97316UL
 #define BTUI_COLOR(hex) ((uint32_t)(hex))
 
-// ---------- Виджеты ----------
+// ---------- Widgets ----------
 enum BTUIKind : uint8_t {
   BTUI_BTN = 0,
   BTUI_SLD,
   BTUI_JOY,
   BTUI_LBL,
   BTUI_SW,
-  BTUI_PAD,   // тачпад: относительные смещения dx/dy
-  BTUI_TERM   // окно терминала: строки текста с платы
+  BTUI_PAD,   // touchpad: relative dx/dy offsets
+  BTUI_TERM   // terminal window: text lines from the board
 };
 
 struct BTUIWidget {
@@ -58,29 +58,29 @@ struct BTUIWidget {
   // label
   const char* text    = "";
   uint8_t     size    = 16;
-  // поворот элемента: 0, 90, 180, 270 градусов
+  // widget rotation: 0, 90, 180, 270 degrees
   uint8_t     rot     = 0;
 };
 
-// ---------- Событие от приложения ----------
+// ---------- Event from the app ----------
 struct BTUIEvent {
   uint8_t id;
   char    action[8];  // "down","up","tap","set","move","home"
-  float   v;          // значение (слайдер, переключатель)
-  float   x, y;       // джойстик, -1..1
+  float   v;          // value (slider, switch)
+  float   x, y;       // joystick, -1..1
 };
 
-// Callback-и (опционально)
+// Callbacks (optional)
 typedef void (*BTUIButtonCb)(uint8_t id);
 typedef void (*BTUIValueCb)(uint8_t id, float value);
 typedef void (*BTUIJoyCb)(uint8_t id, float x, float y);
 
 class BTUI {
 public:
-  // transport — любой Stream: Serial, SoftwareSerial, BTUI_BLETransport ...
+  // transport — any Stream: Serial, SoftwareSerial, BTUI_BLETransport ...
   void begin(Stream& transport);
 
-  // --- настройка интерфейса (до sendUI) ---
+  // --- UI setup (before sendUI) ---
   void setTitle(const char* title)      { _title = title; }
   void setCols(uint8_t cols)            { _cols = cols; }
   void setTheme(uint8_t dark)           { _dark = dark; }
@@ -115,35 +115,35 @@ public:
                           int8_t rowspan = 2, int8_t colspan = 4,
                           btui_color_t color = BTUI_GREEN, uint8_t size = 12, uint8_t rot = 0);
 
-  // Отправить описание интерфейса в приложение
+  // Send the UI description to the app
   void sendUI();
 
-  // --- изменение уже добавленного виджета по id ---
-  void setPos (uint8_t id, int8_t row, int8_t col);            // позиция
-  void setSize(uint8_t id, int8_t rowspan, int8_t colspan);    // размер (в ячейках)
-  void setRot (uint8_t id, uint8_t deg);                       // поворот 0/90/180/270
+  // --- change an already added widget by id ---
+  void setPos (uint8_t id, int8_t row, int8_t col);            // position
+  void setSize(uint8_t id, int8_t rowspan, int8_t colspan);    // size (in cells)
+  void setRot (uint8_t id, uint8_t deg);                       // rotation 0/90/180/270
 
-  // Вызывать в loop() — принимает события от приложения
+  // Call in loop() — receives events from the app
   void loop();
 
-  // --- опрос состояния ---
-  bool  buttonDown(uint8_t id);                 // удерживается ли кнопка
-  bool  buttonClicked(uint8_t id);              // было нажатие (сбрасывается)
-  float sliderValue(uint8_t id);                // текущее значение слайдера
+  // --- state polling ---
+  bool  buttonDown(uint8_t id);                 // is the button held down
+  bool  buttonClicked(uint8_t id);              // a tap happened (auto-reset)
+  float sliderValue(uint8_t id);                // current slider value
   void  joystickValue(uint8_t id, float &x, float &y); // -1..1
-  bool  switchState(uint8_t id);                // вкл/выкл
+  bool  switchState(uint8_t id);                // on/off
 
   // --- callbacks ---
-  void onButton (BTUIButtonCb cb) { _btnCb  = cb; }  // нажатие (tap)
-  void onSlider (BTUIValueCb  cb) { _valCb  = cb; }  // слайдер/переключатель
-  void onJoystick(BTUIJoyCb   cb) { _joyCb  = cb; }  // движение джойстика
+  void onButton (BTUIButtonCb cb) { _btnCb  = cb; }  // tap
+  void onSlider (BTUIValueCb  cb) { _valCb  = cb; }  // slider/switch
+  void onJoystick(BTUIJoyCb   cb) { _joyCb  = cb; }  // joystick movement
 
-  // --- отправка данных в приложение ---
-  void update(uint8_t id, float value);                 // обновить слайдер/переключатель
-  void updateText(uint8_t id, const char* text);        // обновить текст подписи
-  void terminalPrint(uint8_t id, const char* text);     // строка в окно терминала
-  bool padDelta(uint8_t id, float &dx, float &dy);      // смещение на тачпаде с прошлого вызова
-  bool connected();                                     // транспорт жив (true, если Stream)
+  // --- sending data to the app ---
+  void update(uint8_t id, float value);                 // update a slider/switch
+  void updateText(uint8_t id, const char* text);        // update label text
+  void terminalPrint(uint8_t id, const char* text);     // a line in the terminal window
+  bool padDelta(uint8_t id, float &dx, float &dy);      // touchpad offset since the last call
+  bool connected();                                     // transport is alive (true if Stream)
   Stream& stream() { return *_s; }
 
 private:
@@ -154,7 +154,7 @@ private:
   uint8_t _cols = 4;
   uint8_t _dark = 1;
 
-  // состояние из событий
+  // state derived from events
   uint32_t _downMask = 0, _clickMask = 0;
   int16_t  _slider[BTUI_MAX_WIDGETS];
   float    _joyX[BTUI_MAX_WIDGETS], _joyY[BTUI_MAX_WIDGETS];

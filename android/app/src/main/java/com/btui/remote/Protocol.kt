@@ -2,7 +2,7 @@ package com.btui.remote
 
 import org.json.JSONObject
 
-/** Виджет интерфейса, полученный от платы. */
+/** A UI widget received from the board. */
 data class Widget(
     val kind: String,      // "btn","sld","joy","lbl","sw"
     val id: Int,
@@ -11,11 +11,11 @@ data class Widget(
     val rowspan: Int, val colspan: Int,
     val color: Long,       // 0xRRGGBB
     val min: Int = 0, val max: Int = 100,
-    var value: Int = 0,    // слайдер/переключатель
-    var text: String = "", // подпись
+    var value: Int = 0,    // slider/switch
+    var text: String = "", // label
     var size: Int = 16,
-    var rot: Int = 0,      // поворот: 0/90/180/270
-    val term: List<String> = emptyList() // строки терминала
+    var rot: Int = 0,      // rotation: 0/90/180/270
+    val term: List<String> = emptyList() // terminal lines
 )
 
 data class UiDescription(
@@ -25,7 +25,7 @@ data class UiDescription(
     val widgets: List<Widget>
 )
 
-/** Парсер строк протокола (JSON с переводом строки). */
+/** Protocol line parser (newline-delimited JSON). */
 object Protocol {
 
     fun parseUi(line: String): UiDescription? = try {
@@ -61,7 +61,7 @@ object Protocol {
         }
     } catch (e: Exception) { null }
 
-    /** {"t":"upd","id":5,"v":42} или {"t":"upd","id":5,"text":"..."} */
+    /** {"t":"upd","id":5,"v":42} or {"t":"upd","id":5,"text":"..."} */
     data class Update(val id: Int, val value: Int?, val text: String?)
 
     fun parseUpdate(line: String): Update? = try {
@@ -74,7 +74,7 @@ object Protocol {
         )
     } catch (e: Exception) { null }
 
-    /** {"t":"log","id":50,"text":"строка"} — строка для окна терминала (UTF-8) */
+    /** {"t":"log","id":50,"text":"line"} — a line for the terminal window (UTF-8) */
     data class LogMsg(val id: Int, val text: String)
 
     fun parseLog(line: String): LogMsg? = try {
@@ -83,7 +83,7 @@ object Protocol {
         else LogMsg(id = o.optInt("id", -1), text = o.optString("text", ""))
     } catch (e: Exception) { null }
 
-    // ---- исходящие события ----
+    // ---- outgoing events ----
     fun hello() = "{\"t\":\"hello\"}\n"
     fun buttonDown(id: Int) = "{\"t\":\"ev\",\"id\":$id,\"a\":\"down\"}\n"
     fun buttonUp(id: Int) = "{\"t\":\"ev\",\"id\":$id,\"a\":\"up\"}\n"

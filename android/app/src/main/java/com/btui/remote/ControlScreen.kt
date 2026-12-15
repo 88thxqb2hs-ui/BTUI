@@ -29,8 +29,8 @@ import kotlin.math.roundToInt
 private fun widgetColor(w: Widget, fallback: Color) = Color(w.color.toLong() or 0xFF000000)
 
 /**
- * Рендер описания интерфейса, полученного от платы.
- * Виджеты раскладываются по строкам (r), ширина внутри строки — по весу (cs).
+ * Renders the UI description received from the board.
+ * Widgets are laid out by rows (r); width inside a row follows the weight (cs).
  */
 @Composable
 fun ControlScreen(ui: UiDescription, status: String, onEvent: (String) -> Unit, onDisconnect: () -> Unit) {
@@ -39,7 +39,7 @@ fun ControlScreen(ui: UiDescription, status: String, onEvent: (String) -> Unit, 
 
     Surface(color = bg, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().systemBarsPadding().padding(12.dp)) {
-            // Заголовок + статус
+            // Title + status
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     ui.title,
@@ -51,11 +51,11 @@ fun ControlScreen(ui: UiDescription, status: String, onEvent: (String) -> Unit, 
                 )
                 Text(status, color = Color(0xFF22C55E), fontSize = 12.sp)
                 Spacer(Modifier.width(8.dp))
-                TextButton(onClick = onDisconnect) { Text("Отключить", color = Color(0xFFEF4444)) }
+                TextButton(onClick = onDisconnect) { Text(t("Отключить", "Disconnect"), color = Color(0xFFEF4444)) }
             }
             Spacer(Modifier.height(8.dp))
 
-            // Строки интерфейса
+            // UI rows
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -89,7 +89,7 @@ private fun RenderWidget(w: Widget, fg: Color, onEvent: (String) -> Unit) {
         }
     }
     when (w.rot) {
-        // вертикальный слайдер/джойстик: квадрат, повёрнутый на бок
+        // vertical slider/joystick: a square rotated on its side
         90, 270 -> Box(
             Modifier.fillMaxWidth().height(190.dp),
             contentAlignment = Alignment.Center
@@ -101,7 +101,7 @@ private fun RenderWidget(w: Widget, fg: Color, onEvent: (String) -> Unit) {
     }
 }
 
-// ---------------- Кнопка ----------------
+// ---------------- Button ----------------
 
 @Composable
 private fun ButtonWidget(w: Widget, onEvent: (String) -> Unit) {
@@ -126,7 +126,7 @@ private fun ButtonWidget(w: Widget, onEvent: (String) -> Unit) {
     }
 }
 
-// ---------------- Слайдер ----------------
+// ---------------- Slider ----------------
 
 @Composable
 private fun SliderWidget(w: Widget, onEvent: (String) -> Unit) {
@@ -164,7 +164,7 @@ private fun SliderWidget(w: Widget, onEvent: (String) -> Unit) {
     }
 }
 
-// ---------------- Джойстик ----------------
+// ---------------- Joystick ----------------
 
 @Composable
 private fun JoystickWidget(w: Widget, onEvent: (String) -> Unit) {
@@ -175,7 +175,7 @@ private fun JoystickWidget(w: Widget, onEvent: (String) -> Unit) {
     val radius = boxPx / 2f
     val knobRadius = radius * 0.35f
 
-    // точка джойстика следует за пальцем; отправка не чаще 20 раз/с
+    // the knob follows the finger; at most 20 events per second
     fun applyPos(x: Float, y: Float) {
         knob = Offset(x, y)
         val now = SystemClock.elapsedRealtime()
@@ -198,7 +198,7 @@ private fun JoystickWidget(w: Widget, onEvent: (String) -> Unit) {
                 .pointerInput(w.id) {
                     detectDragGestures(
                         onDragStart = { offset ->
-                            // точка сразу прыгает под палец (в compose 1.7 onDragStart даёт Offset)
+                            // the knob jumps right under the finger (in Compose 1.7 onDragStart gives an Offset)
                             val cx = boxPx / 2f
                             val dx = offset.x - cx
                             val dy = offset.y - cx
@@ -238,7 +238,7 @@ private fun JoystickWidget(w: Widget, onEvent: (String) -> Unit) {
     }
 }
 
-// ---------------- Тачпад ----------------
+// ---------------- Touchpad ----------------
 
 @Composable
 private fun TouchpadWidget(w: Widget, onEvent: (String) -> Unit) {
@@ -285,7 +285,7 @@ private fun TouchpadWidget(w: Widget, onEvent: (String) -> Unit) {
                     ) { change, _ ->
                         change.consume()
                         if (haveLast) {
-                            // относительные смещения в долях ширины пада
+                            // relative offsets as a fraction of the pad width
                             accX += (change.position.x - last.x) / sizePx
                             accY += (change.position.y - last.y) / sizePx
                         }
@@ -301,7 +301,7 @@ private fun TouchpadWidget(w: Widget, onEvent: (String) -> Unit) {
     }
 }
 
-// ---------------- Терминал ----------------
+// ---------------- Terminal ----------------
 
 @Composable
 private fun TerminalWidget(w: Widget) {
@@ -320,7 +320,7 @@ private fun TerminalWidget(w: Widget) {
                 .background(Color(0xFF020617))
         ) {
             if (w.term.isEmpty()) {
-                Text("// ожидание данных...", color = Color(0xFF475569), fontSize = 12.sp,
+                Text(t("// ожидание данных...", "// waiting for data..."), color = Color(0xFF475569), fontSize = 12.sp,
                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                     modifier = Modifier.padding(8.dp))
             } else {
@@ -342,7 +342,7 @@ private fun TerminalWidget(w: Widget) {
     }
 }
 
-// ---------------- Переключатель ----------------
+// ---------------- Switch ----------------
 
 @Composable
 private fun SwitchWidget(w: Widget, onEvent: (String) -> Unit) {
@@ -363,7 +363,7 @@ private fun SwitchWidget(w: Widget, onEvent: (String) -> Unit) {
     }
 }
 
-// ---------------- Подпись ----------------
+// ---------------- Label ----------------
 
 @Composable
 private fun LabelWidget(w: Widget) {
