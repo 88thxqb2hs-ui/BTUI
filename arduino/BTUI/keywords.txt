@@ -1,0 +1,42 @@
+#######################################
+# Синтаксические подсказки Arduino IDE
+#######################################
+
+BTUI	KEYWORD1
+BTUIButton	KEYWORD1
+BTUI_BLETransport	KEYWORD1
+
+addButton	KEYWORD2
+addSlider	KEYWORD2
+addJoystick	KEYWORD2
+addLabel	KEYWORD2
+addSwitch	KEYWORD2
+sendUI	KEYWORD2
+setTitle	KEYWORD2
+setCols	KEYWORD2
+setTheme	KEYWORD2
+begin	KEYWORD2
+loop	KEYWORD2
+update	KEYWORD2
+updateText	KEYWORD2
+buttonDown	KEYWORD2
+buttonClicked	KEYWORD2
+sliderValue	KEYWORD2
+joystickValue	KEYWORD2
+switchState	KEYWORD2
+onButton	KEYWORD2
+onSlider	KEYWORD2
+onJoystick	KEYWORD2
+connected	KEYWORD2
+
+BTUI_RED	LITERAL1
+BTUI_GREEN	LITERAL1
+BTUI_BLUE	LITERAL1
+BTUI_AMBER	LITERAL1
+BTUI_PURPLE	LITERAL1
+BTUI_CYAN	LITERAL1
+BTUI_PINK	LITERAL1
+BTUI_GRAY	LITERAL1
+BTUI_WHITE	LITERAL1
+BTUI_ORANGE	LITERAL1
+BTUI_COLOR	LITERAL1
